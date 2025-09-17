@@ -1,0 +1,280 @@
+openapi: 3.0.0
+info:
+  title: Component Analysis CLI Interface
+  description: Command-line interface for analyzing project dependencies and components
+  version: 1.0.0
+
+# CLI contracts defined as OpenAPI for standardization
+# Actual implementation will be CLI commands, not REST endpoints
+
+paths:
+  /analyze:
+    post:
+      operationId: analyze_components
+      summary: Analyze project components and dependencies
+      description: |
+        CLI equivalent: `python -m reflectpause_core.analysis analyze [options]`
+        
+        Analyzes all project components and returns status report
+      parameters:
+        - name: format
+          in: query
+          description: Output format
+          schema:
+            type: string
+            enum: [json, text]
+            default: text
+        - name: verbose
+          in: query
+          description: Include detailed diagnostic information
+          schema:
+            type: boolean
+            default: false
+        - name: check_optional
+          in: query
+          description: Include optional development dependencies
+          schema:
+            type: boolean
+            default: false
+        - name: config_path
+          in: query
+          description: Path to project configuration directory
+          schema:
+            type: string
+            default: "."
+      requestBody:
+        description: Analysis configuration
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisConfig'
+      responses:
+        '0':
+          description: All components available (CLI exit code 0)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+            text/plain:
+              schema:
+                type: string
+        '1':
+          description: Critical components missing (CLI exit code 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+            text/plain:
+              schema:
+                type: string
+        '2':
+          description: Optional components missing (CLI exit code 2)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResult'
+
+  /validate:
+    post:
+      operationId: validate_component
+      summary: Validate specific component
+      description: |
+        CLI equivalent: `python -m reflectpause_core.analysis validate <component_name>`
+        
+        Validates a single named component
+      parameters:
+        - name: component_name
+          in: query
+          required: true
+          description: Name of component to validate
+          schema:
+            type: string
+        - name: component_type
+          in: query
+          description: Type of component for targeted validation
+          schema:
+            $ref: '#/components/schemas/ComponentType'
+      responses:
+        '0':
+          description: Component is available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentInfo'
+        '1':
+          description: Component is missing or incompatible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentInfo'
+
+components:
+  schemas:
+    AnalysisConfig:
+      type: object
+      properties:
+        include_optional:
+          type: boolean
+          default: false
+        timeout_seconds:
+          type: number
+          default: 30
+        component_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentType'
+      
+    ComponentType:
+      type: string
+      enum:
+        - PYTHON_PACKAGE
+        - SYSTEM_DEPENDENCY
+        - EXTERNAL_SERVICE
+        - MODEL_FILE
+        - BUILD_TOOL
+    
+    ComponentStatus:
+      type: string
+      enum:
+        - AVAILABLE
+        - MISSING
+        - VERSION_CONFLICT
+        - ERROR
+        - UNKNOWN
+        - CHECKING
+    
+    OverallStatus:
+      type: string
+      enum:
+        - HEALTHY
+        - DEGRADED
+        - CRITICAL
+        - ERROR
+    
+    VersionInfo:
+      type: object
+      properties:
+        installed_version:
+          type: string
+          nullable: true
+        required_version:
+          type: string
+        is_compatible:
+          type: boolean
+        version_constraint:
+          type: string
+      required:
+        - required_version
+        - is_compatible
+        - version_constraint
+    
+    ValidationDetails:
+      type: object
+      properties:
+        validation_method:
+          type: string
+        error_message:
+          type: string
+          nullable: true
+        performance_metrics:
+          type: object
+          additionalProperties:
+            type: number
+        additional_info:
+          type: object
+          additionalProperties: true
+      required:
+        - validation_method
+    
+    ComponentInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        component_type:
+          $ref: '#/components/schemas/ComponentType'
+        status:
+          $ref: '#/components/schemas/ComponentStatus'
+        version_info:
+          $ref: '#/components/schemas/VersionInfo'
+        validation_details:
+          $ref: '#/components/schemas/ValidationDetails'
+        remediation_steps:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - component_type
+        - status
+        - validation_details
+        - remediation_steps
+    
+    AnalysisSummary:
+      type: object
+      properties:
+        total_components:
+          type: integer
+          minimum: 0
+        available_count:
+          type: integer
+          minimum: 0
+        missing_count:
+          type: integer
+          minimum: 0
+        error_count:
+          type: integer
+          minimum: 0
+        overall_status:
+          $ref: '#/components/schemas/OverallStatus'
+      required:
+        - total_components
+        - available_count
+        - missing_count
+        - error_count
+        - overall_status
+    
+    AnalysisMetadata:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        analysis_duration:
+          type: number
+          minimum: 0
+        environment_info:
+          type: object
+          additionalProperties:
+            type: string
+        analysis_scope:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentType'
+      required:
+        - timestamp
+        - analysis_duration
+        - environment_info
+        - analysis_scope
+    
+    AnalysisResult:
+      type: object
+      properties:
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentInfo'
+        summary:
+          $ref: '#/components/schemas/AnalysisSummary'
+        recommendations:
+          type: array
+          items:
+            type: string
+        analysis_metadata:
+          $ref: '#/components/schemas/AnalysisMetadata'
+      required:
+        - components
+        - summary
+        - recommendations
+        - analysis_metadata
