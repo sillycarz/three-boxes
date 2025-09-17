@@ -9,7 +9,8 @@ A Discord bot that helps create healthier online conversations by introducing br
 - **User Choice**: Users can post anyway, edit their message, or cancel entirely
 - **Server Administration**: Comprehensive admin commands for configuration and monitoring
 - **Privacy-Focused**: Only stores anonymized decision data, not message content
-- **Multi-language Support**: Supports multiple locales for prompts
+- **Multi-language Support**: Supports 14+ languages with regional variants and cultural adaptation
+- **Component Health Monitoring**: Built-in system health checks and dependency validation
 
 ## Quick Start
 
@@ -60,9 +61,11 @@ python bot.py
 - `!pause status` - Check current bot status and statistics
 - `!pause config` - View current configuration
 - `!pause config threshold 0.8` - Set toxicity sensitivity (0.1-1.0)
-- `!pause config locale en` - Set language for prompts
+- `!pause config locale en` - Set language for prompts (supports regional variants)
+- `!pause language es-MX` - Set regional language variant (Mexican Spanish)  
 - `!pause test <message>` - Test toxicity detection on a message
 - `!pause stats` - View detailed usage statistics
+- `!pause health` - Check component health and system status
 - `!pause help` - Show help information
 
 ### How It Works
@@ -94,20 +97,23 @@ python bot.py
 
 ### Supported Languages
 
-- English (en)
-- Vietnamese (vi)  
-- Spanish (es)
-- French (fr)
-- German (de)
-- Italian (it)
-- Japanese (ja)
-- Korean (ko)
-- Chinese (zh)
-- Russian (ru)
-- Arabic (ar)
-- Hindi (hi)
-- Portuguese (pt)
-- Dutch (nl)
+**Standard Locales** (14 languages):
+- English (`en`), Vietnamese (`vi`), Spanish (`es`), French (`fr`)
+- German (`de`), Italian (`it`), Japanese (`ja`), Korean (`ko`)  
+- Chinese (`zh`), Russian (`ru`), Arabic (`ar`), Hindi (`hi`)
+- Portuguese (`pt`), Dutch (`nl`)
+
+**Regional Variants** (Enhanced cultural adaptation):
+- Mexican Spanish (`es-MX`) - Family-centered approach, informal tone
+- Traditional Chinese (`zh-TW`) - Traditional values, family harmony focus
+- Simplified Chinese (`zh-CN`) - Collective harmony, indirect communication
+
+**Example Usage**:
+```
+!pause language es-MX    # Sets Mexican Spanish with cultural context
+!pause language zh-TW    # Sets Traditional Chinese with family focus
+!pause config locale en  # Standard English
+```
 
 ## Docker Deployment
 

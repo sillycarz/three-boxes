@@ -6,9 +6,11 @@ A shared Python library providing toxicity checking and prompt generation for th
 
 - **Toxicity Detection**: Multiple engine support (ONNX on-device, Google Perspective API)
 - **CBT Prompt Generation**: Cognitive Behavioral Therapy question rotation with i18n support
+- **Component Analysis**: Dependency validation and health monitoring system
+- **Enhanced Language Support**: Regional variants (es-MX, zh-TW) with cultural adaptation
 - **Decision Logging**: Anonymized analytics for user decisions
 - **Strategy Pattern**: Pluggable toxicity detection engines
-- **Performance Optimized**: <50ms latency for modal rendering
+- **Performance Optimized**: <50ms latency for modal rendering, <100ms locale loading
 
 ## Installation
 
@@ -36,6 +38,17 @@ is_toxic = check("This is a test message")
 # Generate localized CBT prompt
 prompt_data = generate_prompt("en")
 print(prompt_data.question)
+
+# Generate enhanced prompt with regional variant
+from reflectpause_core.i18n import generate_prompt_enhanced
+enhanced_prompt = generate_prompt_enhanced("es-MX")  # Mexican Spanish
+print(enhanced_prompt.title)
+
+# Component analysis
+from reflectpause_core.analysis import ComponentAnalyzer
+analyzer = ComponentAnalyzer()
+results = analyzer.analyze()
+print(f"System health: {results.overall_status}")
 
 # Log user decision
 log_decision(DecisionType.CONTINUED_SENDING)
@@ -67,8 +80,16 @@ engine = PerspectiveAPIEngine({
 
 ## Supported Locales
 
-- English (`en`)
-- Vietnamese (`vi`)
+**Standard Locales** (14 languages):
+- English (`en`), Spanish (`es`), Chinese (`zh`), Vietnamese (`vi`)
+- Arabic (`ar`), German (`de`), French (`fr`), Hindi (`hi`)
+- Italian (`it`), Japanese (`ja`), Korean (`ko`), Dutch (`nl`)
+- Portuguese (`pt`), Russian (`ru`)
+
+**Regional Variants** (Enhanced):
+- Mexican Spanish (`es-MX`) - Family-centered approach, informal tone
+- Traditional Chinese (`zh-TW`) - Traditional values, family harmony
+- Simplified Chinese (`zh-CN`) - Collective harmony, indirect communication
 
 ## Discord Bot Setup
 
@@ -101,7 +122,9 @@ A complete Discord bot implementation is available in the `discord_bot/` directo
 - **Private Reflection**: Sends CBT-inspired prompts via DM when toxic content is detected
 - **User Choice**: Users can post anyway (✅), edit first (✏️), or cancel (❌)
 - **Admin Commands**: `!pause enable/disable/status/config/stats`
-- **Multi-language**: Supports 14+ languages for prompts
+- **Multi-language**: Supports 14+ languages with regional variants (es-MX, zh-TW, zh-CN)
+- **Cultural Adaptation**: Culturally-appropriate prompts based on regional preferences
+- **Component Health**: Built-in system health monitoring and dependency validation
 - **Privacy-Focused**: No message content stored, only anonymized decisions
 - **Docker Ready**: Includes Dockerfile and docker-compose.yml
 
@@ -114,6 +137,8 @@ A complete Discord bot implementation is available in the `discord_bot/` directo
 !pause config          # View/change settings
 !pause test <message>  # Test toxicity detection
 !pause stats           # Detailed statistics
+!pause language <code> # Set server language (en, es-MX, zh-TW, etc.)
+!pause health          # Check component health status
 ```
 
 ### Configuration
@@ -135,6 +160,25 @@ docker-compose up -d
 ```
 
 See `discord_bot/README.md` for complete documentation.
+
+## CLI Tools
+
+The library includes command-line tools for system administration:
+
+### Component Analysis
+```bash
+# Analyze all components
+python -m reflectpause_core.analysis analyze
+
+# Get JSON output
+python -m reflectpause_core.analysis analyze --format json
+
+# Validate specific component
+python -m reflectpause_core.analysis validate numpy
+
+# Check with verbose output
+python -m reflectpause_core.analysis analyze --verbose
+```
 
 ## Development
 
