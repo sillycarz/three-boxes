@@ -1,0 +1,452 @@
+openapi: 3.0.0
+info:
+  title: Enhanced Language Support API
+  description: API contracts for enhanced Spanish and Mandarin language support with regional variants and cultural adaptation
+  version: 1.0.0
+
+paths:
+  /generate_prompt_with_region:
+    post:
+      operationId: generate_prompt_with_region
+      summary: Generate culturally-adapted prompt with regional variant support
+      description: |
+        Python equivalent: `reflectpause_core.generate_prompt_enhanced(locale='es-MX', cultural_context=context)`
+        
+        Generates CBT reflection prompt with cultural and regional adaptations
+      parameters:
+        - name: locale
+          in: query
+          required: true
+          description: Regional locale code (e.g., es-MX, zh-TW)
+          schema:
+            type: string
+            pattern: '^[a-z]{2}(-[A-Z]{2})?$'
+        - name: apply_cultural_context
+          in: query
+          description: Whether to apply cultural adaptations
+          schema:
+            type: boolean
+            default: true
+        - name: user_id
+          in: query
+          description: User ID for preference lookup
+          schema:
+            type: string
+      requestBody:
+        description: Cultural context and user preferences
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CulturalContextRequest'
+      responses:
+        '200':
+          description: Successfully generated culturally-adapted prompt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhancedPromptResponse'
+        '400':
+          description: Invalid locale or cultural context parameters
+        '404':
+          description: Regional variant not available
+
+  /set_user_language_preference:
+    post:
+      operationId: set_user_language_preference
+      summary: Set user's language and cultural preferences
+      description: |
+        Python equivalent: `reflectpause_core.set_user_preferences(user_id, preferences)`
+        
+        Stores user's preferred language, region, and cultural settings
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          description: Unique user identifier
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLanguagePreference'
+      responses:
+        '200':
+          description: Preferences successfully saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceUpdateResponse'
+        '400':
+          description: Invalid preference data
+
+  /get_available_regional_locales:
+    get:
+      operationId: get_available_regional_locales
+      summary: Get list of available regional language variants
+      description: |
+        Python equivalent: `reflectpause_core.get_regional_locales(base_language='es')`
+        
+        Returns available regional variants for specified base languages
+      parameters:
+        - name: base_language
+          in: query
+          description: Base language code to filter variants
+          schema:
+            type: string
+            pattern: '^[a-z]{2}$'
+        - name: include_cultural_info
+          in: query
+          description: Include cultural context information
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of available regional locales
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionalLocaleListResponse'
+
+  /detect_language_enhanced:
+    post:
+      operationId: detect_language_enhanced
+      summary: Enhanced language detection with regional variant identification
+      description: |
+        Python equivalent: `reflectpause_core.detect_language_enhanced(text, user_preferences)`
+        
+        Detects language and suggests most appropriate regional variant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LanguageDetectionRequest'
+      responses:
+        '200':
+          description: Language detection results with regional recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnhancedDetectionResponse'
+
+  /validate_cultural_context:
+    post:
+      operationId: validate_cultural_context
+      summary: Validate cultural appropriateness of content
+      description: |
+        Python equivalent: `reflectpause_core.validate_cultural_context(content, locale)`
+        
+        Validates content for cultural appropriateness in target locale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CulturalValidationRequest'
+      responses:
+        '200':
+          description: Cultural validation results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CulturalValidationResponse'
+
+components:
+  schemas:
+    FormalityLevel:
+      type: string
+      enum: [FORMAL, INFORMAL, MIXED, REGIONAL_DEFAULT]
+    
+    ApproachStyle:
+      type: string
+      enum: [INDIVIDUALISTIC, COLLECTIVE, FAMILY_CENTERED, BALANCED]
+    
+    DirectnessLevel:
+      type: string
+      enum: [DIRECT, INDIRECT, CULTURAL_NORM]
+    
+    CulturalContext:
+      type: object
+      properties:
+        formality_level:
+          $ref: '#/components/schemas/FormalityLevel'
+        approach_style:
+          $ref: '#/components/schemas/ApproachStyle'
+        family_inclusion:
+          type: boolean
+        spiritual_awareness:
+          type: boolean
+        directness_preference:
+          $ref: '#/components/schemas/DirectnessLevel'
+        regional_terms:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - formality_level
+        - approach_style
+    
+    CulturalContextRequest:
+      type: object
+      properties:
+        cultural_context:
+          $ref: '#/components/schemas/CulturalContext'
+        override_user_preferences:
+          type: boolean
+          default: false
+        content_context:
+          type: string
+          description: Context of the content being processed
+    
+    LocaleTranslationData:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        cbt_questions:
+          type: array
+          items:
+            type: string
+          minItems: 5
+        reflection_prompt:
+          type: string
+        continue_text:
+          type: string
+        cancel_text:
+          type: string
+        cultural_questions:
+          type: array
+          items:
+            type: string
+        regional_phrases:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - title
+        - cbt_questions
+        - reflection_prompt
+        - continue_text
+        - cancel_text
+    
+    EnhancedPromptResponse:
+      type: object
+      properties:
+        locale:
+          type: string
+          description: Resolved locale used for response
+        regional_variant:
+          type: string
+          description: Specific regional variant applied
+        translation_data:
+          $ref: '#/components/schemas/LocaleTranslationData'
+        applied_cultural_context:
+          $ref: '#/components/schemas/CulturalContext'
+        current_question_index:
+          type: integer
+          minimum: 0
+        quality_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+          description: Translation quality confidence score
+      required:
+        - locale
+        - translation_data
+        - current_question_index
+    
+    UserLanguagePreference:
+      type: object
+      properties:
+        user_id:
+          type: string
+          minLength: 1
+        preferred_locale:
+          type: string
+          pattern: '^[a-z]{2}(-[A-Z]{2})?$'
+        fallback_language:
+          type: string
+          pattern: '^[a-z]{2}$'
+        auto_detect_enabled:
+          type: boolean
+          default: true
+        cultural_preferences:
+          $ref: '#/components/schemas/CulturalPreferences'
+      required:
+        - user_id
+        - preferred_locale
+        - fallback_language
+    
+    CulturalPreferences:
+      type: object
+      properties:
+        formality_preference:
+          $ref: '#/components/schemas/FormalityLevel'
+        approach_preference:
+          $ref: '#/components/schemas/ApproachStyle'
+        include_family_context:
+          type: boolean
+        spiritual_considerations:
+          type: boolean
+        regional_variant_preference:
+          type: string
+          nullable: true
+    
+    PreferenceUpdateResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        user_id:
+          type: string
+        updated_preferences:
+          $ref: '#/components/schemas/UserLanguagePreference'
+        validation_warnings:
+          type: array
+          items:
+            type: string
+      required:
+        - success
+        - user_id
+    
+    RegionalLocale:
+      type: object
+      properties:
+        locale_code:
+          type: string
+        base_language:
+          type: string
+        region_code:
+          type: string
+        display_name:
+          type: string
+        is_active:
+          type: boolean
+        cultural_context:
+          $ref: '#/components/schemas/CulturalContext'
+        quality_metrics:
+          type: object
+          properties:
+            translation_accuracy:
+              type: number
+            cultural_appropriateness:
+              type: number
+            native_speaker_validated:
+              type: boolean
+      required:
+        - locale_code
+        - base_language
+        - display_name
+        - is_active
+    
+    RegionalLocaleListResponse:
+      type: object
+      properties:
+        base_language:
+          type: string
+        available_variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionalLocale'
+        default_variant:
+          type: string
+          description: Recommended default variant for the base language
+      required:
+        - available_variants
+    
+    LanguageDetectionRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+        user_id:
+          type: string
+          nullable: true
+        context_hint:
+          type: string
+          description: Additional context for detection accuracy
+        prefer_regional_variants:
+          type: boolean
+          default: true
+      required:
+        - text
+    
+    EnhancedDetectionResponse:
+      type: object
+      properties:
+        detected_language:
+          type: string
+        confidence_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        recommended_regional_variant:
+          type: string
+          nullable: true
+        alternative_variants:
+          type: array
+          items:
+            type: object
+            properties:
+              locale:
+                type: string
+              confidence:
+                type: number
+              cultural_match_score:
+                type: number
+        user_preference_applied:
+          type: boolean
+      required:
+        - detected_language
+        - confidence_score
+    
+    CulturalValidationRequest:
+      type: object
+      properties:
+        content:
+          type: string
+        target_locale:
+          type: string
+        validation_level:
+          type: string
+          enum: [BASIC, CULTURAL, PROFESSIONAL]
+          default: CULTURAL
+      required:
+        - content
+        - target_locale
+    
+    CulturalValidationResponse:
+      type: object
+      properties:
+        is_appropriate:
+          type: boolean
+        appropriateness_score:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        cultural_issues:
+          type: array
+          items:
+            type: object
+            properties:
+              issue_type:
+                type: string
+              description:
+                type: string
+              severity:
+                type: string
+                enum: [LOW, MEDIUM, HIGH, CRITICAL]
+              suggestion:
+                type: string
+        recommended_adaptations:
+          type: array
+          items:
+            type: string
+      required:
+        - is_appropriate
+        - appropriateness_score
